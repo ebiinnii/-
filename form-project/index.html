@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+
+<!-- 카카오 주소 API (필수) -->
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbyr9c33XbCqAUROyDeakydKPrlek9dULg0E8hjrS_xBF4WsUbo-wsf2tu_fEuBRjzjdjg/exec";
+
+/* =========================
+   주소 검색 (안정 버전)
+========================= */
+function openPostcode() {
+
+    // API 로딩 체크 (중요)
+    if (typeof daum === "undefined") {
+        alert("주소 API 로딩 실패 - 새로고침 해보세요");
+        return;
+    }
+
+    new daum.Postcode({
+        oncomplete: function(data) {
+
+            let fullAddr = data.address;
+            let extraAddr = "";
+
+            if (data.bname) {
+                extraAddr += data.bname;
+            }
+
+            if (data.buildingName) {
+                extraAddr += (extraAddr ? ", " + data.buildingName : data.buildingName);
+            }
+
+            if (extraAddr) {
+                fullAddr += " (" + extraAddr + ")";
+            }
+
+            // 안전 세팅
+            const postcodeEl = document.getElementById("postcode");
+            const addressEl = document.getElementById("address");
+            const detailEl = document.getElementById("detail");
+
+            if (postcodeEl) postcodeEl.value = data.zonecode;
+            if (addressEl) addressEl.value = fullAddr;
+
+            if (detailEl) {
+                detailEl.value = "";
+                setTimeout(() => detailEl.focus(), 100);
+            }
+        }
+    }).open();
+}
+
+/* =========================
+   전화번호 자동 하이픈
+========================= */
+function formatPhoneNumber(value) {
+    value = value.replace(/[^0-9]/g, "");
+
+    if (value.length < 4) return value;
+    if (value.length < 8) return value.replace(/(\d{3})(\d+)/, "$1-$2");
+    return value.replace(/(\d{3})(\d{4})(\d+)/, "$1-$2-$3");
+}
+
+/* =========================
+   저장
+========================= */
+function submitData() {
+
+    let url = scriptURL
+        + "?managerName=" + encodeURIComponent(document.getElementById("managerName").value)
+        + "&managerPhone=" + encodeURIComponent(document.getElementById("managerPhone").value)
+        + "&customerName=" + encodeURIComponent(document.getElementById("customerName").value)
+        + "&customerPhone=" + encodeURIComponent(document.getElementById("customerPhone").value)
+        + "&postcode=" + encodeURIComponent(document.getElementById("postcode").value)
+        + "&address=" + encodeURIComponent(document.getElementById("address").value)
+        + "&detail=" + encodeURIComponent(document.getElementById("detail").value)
+        + "&quantity=" + encodeURIComponent(document.getElementById("quantity").value)
+        + "&note=" + encodeURIComponent(document.getElementById("note").value);
+
+    fetch(url)
+    .then(() => alert("신청 완료!"))
+    .catch(() => alert("저장 실패 - URL 확인"));
+}
+</script>
+
+</head>
+
+<body style="font-family:Arial; padding:20px;">
+
+<h2>감자 신청 리스트</h2>
+
+<hr>
+
+<h3>👨‍💼 담당자 정보</h3>
+
+담당자 이름<br>
+<input id="managerName" type="text"><br><br>
+
+담당자 연락처<br>
+<input id="managerPhone" type="text" oninput="this.value = formatPhoneNumber(this.value)"><br><br>
+
+<hr>
+
+<h3>👤 고객 정보 (수하인)</h3>
+
+고객 이름 (수하인)<br>
+<input id="customerName" type="text"><br><br>
+
+고객 연락처 (수하인)<br>
+<input id="customerPhone" type="text" oninput="this.value = formatPhoneNumber(this.value)"><br><br>
+
+<button onclick="openPostcode()">주소 검색</button><br><br>
+
+고객 우편번호 (수하인)<br>
+<input id="postcode" type="text"><br><br>
+
+고객 도로명주소 (수하인)<br>
+<input id="address" type="text"><br><br>
+
+고객 상세주소 (수하인)<br>
+<input id="detail" type="text"><br><br>
+
+<hr>
+
+<h3>📦 신청 수량</h3>
+
+수량 (박스)<br>
+<input id="quantity" type="text"><br><br>
+
+<hr>
+
+<h3>📝 추가 정보</h3>
+
+비고<br>
+<input id="note" type="text"><br><br>
+
+<hr>
+
+<button onclick="submitData()">신청 저장</button>
+
+</body>
+</html>
